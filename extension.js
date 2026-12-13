@@ -25,22 +25,20 @@ export default class DhikrBarExtension extends Extension {
         this._showNext();
         this._startTimer();
 
-        this._settingsIds = [
-            this._settings.connect('changed::position', () => {
+        this._settings.connectObject(
+            'changed::position', () => {
                 this._removeIndicator();
                 this._addIndicator();
                 this._refreshText();
-            }),
-            this._settings.connect('changed::interval', () => this._startTimer()),
-            this._settings.connect('changed::dhikr-list', () => this._refreshText()),
-            this._settings.connect('changed::max-length', () => this._refreshText()),
-        ];
+            },
+            'changed::interval', () => this._startTimer(),
+            'changed::dhikr-list', () => this._refreshText(),
+            'changed::max-length', () => this._refreshText(),
+            this);
     }
 
     disable() {
-        for (const id of this._settingsIds ?? [])
-            this._settings.disconnect(id);
-        this._settingsIds = null;
+        this._settings.disconnectObject(this);
 
         this._stopTimer();
         this._removeIndicator();
@@ -63,6 +61,7 @@ export default class DhikrBarExtension extends Extension {
     }
 
     _removeIndicator() {
+        this._label?.destroy();
         this._indicator?.destroy();
         this._indicator = null;
         this._label = null;
